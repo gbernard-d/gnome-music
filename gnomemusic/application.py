@@ -56,11 +56,20 @@ class Application(Adw.Application):
     def __init__(self, application_id, version):
         super().__init__(
             application_id=application_id,
-            flags=Gio.ApplicationFlags.FLAGS_NONE)
+            flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.props.resource_base_path = "/org/gnome/Music"
         GLib.set_application_name(_("Music"))
         GLib.set_prgname(application_id)
         GLib.setenv("PULSE_PROP_media.role", "music", True)
+
+        self.add_main_option(
+            long_name="version",
+            short_name=ord("v"),
+            flags=GLib.OptionFlags.NONE,
+            arg=GLib.OptionArg.NONE,
+            description=_("Show the current version of gnome-music"),
+            arg_description=None,
+        )
 
         self._version = version
         self._window = None
@@ -236,6 +245,15 @@ class Application(Adw.Application):
 
     def _quit(self, action=None, param=None):
         self._window.destroy()
+
+    def do_command_line(self, command_line):
+        options = command_line.get_options_dict()
+        options = options.end().unpack()
+        if "version" in options:
+            print(f"gnome-music {self._version}")
+            return 0
+        self.activate()
+        return 0
 
     def do_activate(self):
         if not self._window:
