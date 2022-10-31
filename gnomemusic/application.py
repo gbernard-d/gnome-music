@@ -30,12 +30,15 @@
 # code, but you are not obligated to do so.  If you do not wish to do so,
 # delete this exception statement from your version.
 
-from typing import Optional
+from asyncio import Future
+from typing import Optional, List
 from gettext import gettext as _
+from functools import partial
 
 from gi.repository import Adw, Gtk, Gio, GLib, Gdk, GObject
 
 from gnomemusic.about import show_about
+from gnomemusic.cmdline import cmd_opts
 from gnomemusic.coregrilo import CoreGrilo
 from gnomemusic.coremodel import CoreModel
 from gnomemusic.coreselection import CoreSelection
@@ -47,24 +50,29 @@ from gnomemusic.pauseonsuspend import PauseOnSuspend
 from gnomemusic.player import Player
 from gnomemusic.scrobbler import LastFmScrobbler
 from gnomemusic.search import Search
+from gnomemusic.trackerwrapper import TrackerState
 from gnomemusic.widgets.lastfmdialog import LastfmDialog
 from gnomemusic.window import Window
 
-
 class Application(Adw.Application):
+
+    # FIXME: temporary solution, as the version argument is passed as None
+    # in __init__. A permanent solution could be found at
+    # https://gitlab.gnome.org/vcottineau/gnome-music/-/tree/fix_535
+    VERSION_FALLBACK = '42.1'
 
     def __init__(self, application_id, version):
         super().__init__(
             application_id=application_id,
-            flags=Gio.ApplicationFlags.FLAGS_NONE)
+            flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE | Gio.ApplicationFlags.HANDLES_OPEN)
         self.props.resource_base_path = "/org/gnome/Music"
         GLib.set_application_name(_("Music"))
         GLib.set_prgname(application_id)
         GLib.setenv("PULSE_PROP_media.role", "music", True)
 
-        self._version = version
+        self.add_main_option_entries(cmd_opts)
+        self._version = version if version else self.VERSION_FALLBACK
         self._window = None
-
         self._log = MusicLogger()
         self._search = Search()
 
@@ -236,6 +244,14 @@ class Application(Adw.Application):
 
     def _quit(self, action=None, param=None):
         self._window.destroy()
+
+    def do_command_line(self, command_line: Gio.ApplicationCommandLine) -> int:
+        options: GLib.VariantDict  = command_line.get_options_dict()
+        args: List[str] = command_line.get_arguments()
+        if options.contains("version"):
+            print(f"gnome-music {self._version}")
+            return 0
+        self.do_activate()
 
     def do_activate(self):
         if not self._window:
