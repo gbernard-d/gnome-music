@@ -69,7 +69,13 @@ class CoreArtist(GObject.GObject):
             self.props.media, albums_model_filter)
 
         def _album_sort(album_a, album_b, data=None):
-            if album_a.props.year > album_b.props.year:
+            if album_a.props.year is None and album_b.props.year is None:
+                return Gtk.Ordering.EQUAL
+            elif album_a.props.year is None:
+                return Gtk.Ordering.LARGER
+            elif album_b.props.year is None:
+                return Gtk.Ordering.SMALLER
+            elif album_a.props.year > album_b.props.year:
                 return Gtk.Ordering.LARGER
             elif album_a.props.year < album_b.props.year:
                 return Gtk.Ordering.SMALLER
