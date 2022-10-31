@@ -50,9 +50,9 @@ from gnomemusic.pauseonsuspend import PauseOnSuspend
 from gnomemusic.player import Player
 from gnomemusic.scrobbler import LastFmScrobbler
 from gnomemusic.search import Search
-from gnomemusic.trackerwrapper import TrackerState
 from gnomemusic.widgets.lastfmdialog import LastfmDialog
 from gnomemusic.window import Window
+
 
 class Application(Adw.Application):
 
@@ -246,8 +246,9 @@ class Application(Adw.Application):
 
     def do_open(self, files: List[Gio.File], n: int, hint: str = "") -> None:
         handler_id: Future = Future()
-        handler_id.set_result(self.coregrilo._registry.connect_after("source-added",
-                partial(open_files_cb, self, files, handler_id)))
+        handler_id.set_result(self.coregrilo._registry.connect_after(
+            "source-added",
+            partial(open_files_cb, self, files, handler_id)))
         self.do_activate()
 
     def do_command_line(self, command_line: Gio.ApplicationCommandLine) -> int:
@@ -255,7 +256,7 @@ class Application(Adw.Application):
 
         :param commmand_line Gio.ApplicationCommandLine: container for cmd
         """
-        options: GLib.VariantDict  = command_line.get_options_dict()
+        options: GLib.VariantDict = command_line.get_options_dict()
         args: List[str] = command_line.get_arguments()
         if options.contains("version"):
             print(f"gnome-music {self._version}")
@@ -276,7 +277,6 @@ class Application(Adw.Application):
         file: Gio.File = command_line.create_file_for_arg(fname)
         self.do_open([file], 1)
         return 0
-
 
     def do_activate(self):
         if not self._window:

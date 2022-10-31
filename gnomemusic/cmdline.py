@@ -5,19 +5,19 @@ from gi.repository import GLib, Gio, Gtk, Grl, Adw
 from asyncio import Future
 from functools import partial
 from gettext import gettext as _
-from typing import Any, List, Dict
-import typing
+from typing import Any, List, Optional
 
 from gnomemusic.coresong import CoreSong
 from gnomemusic.grilowrappers.grlsearchwrapper import GrlSearchWrapper
 
-def gen_opt_entry(long_name : str,
-        short_name: int,
-        flags: int,
-        description: str,
-        arg: GLib.OptionArg,
-        arg_data: Any,
-        arg_description: str) -> GLib.OptionEntry:
+
+def gen_opt_entry(long_name: str,
+                  short_name: bytes,
+                  flags: int,
+                  description: str,
+                  arg: GLib.OptionArg,
+                  arg_data: Any,
+                  arg_description: Optional[str]) -> GLib.OptionEntry:
     """Generates a GLib.OptionEntry according to the arguments
 
     :param long_name str: How option should be called eg. --version
@@ -38,6 +38,7 @@ def gen_opt_entry(long_name : str,
     ret.arg_description = arg_description
     return ret
 
+
 cmd_opts: List[GLib.OptionEntry] = [
     gen_opt_entry(
         "version",
@@ -49,6 +50,7 @@ cmd_opts: List[GLib.OptionEntry] = [
         None
     )
 ]
+
 
 def validate_file(source: Grl.Source, file: Gio.File) -> bool:
     """Validates that a Gio.File is appropriate to open with Music
@@ -65,7 +67,7 @@ def validate_file(source: Grl.Source, file: Gio.File) -> bool:
     """
     file_uri: str = file.get_uri()
     music_dir: str = GLib.get_user_special_dir(
-            GLib.UserDirectory.DIRECTORY_MUSIC)
+        GLib.UserDirectory.DIRECTORY_MUSIC)
     if music_dir is None:
         return False
     mdir_uri: str = GLib.filename_to_uri(music_dir)
@@ -75,14 +77,14 @@ def validate_file(source: Grl.Source, file: Gio.File) -> bool:
     options: Grl.OperationOptions = Grl.OperationOptions.new()
     options.set_count(1)
     options.set_resolution_flags(Grl.ResolutionFlags.FAST_ONLY
-            | Grl.ResolutionFlags.IDLE_RELAY)
-    m: Grl.Media = source.get_media_from_uri_sync(file_uri,
-           GrlSearchWrapper.METADATA_KEYS,
-           options)
+                                 | Grl.ResolutionFlags.IDLE_RELAY)
+    m: Grl.Media = source.get_media_from_uri_sync(
+        file_uri, GrlSearchWrapper.METADATA_KEYS, options)
     return m.get_media_type() == Grl.MediaType.AUDIO
 
+
 def play_cb(fname: str, handler_id: Future, songs: Gtk.SortListModel,
-        pos: int, removed: int, added: int) -> None:
+            pos: int, removed: int, added: int) -> None:
     """Callback to play a song when added to model
 
     :param fname str: uri of the file to open. Provided via partial
@@ -96,7 +98,7 @@ def play_cb(fname: str, handler_id: Future, songs: Gtk.SortListModel,
     n_items: int = songs.get_n_items()
     if added == 0 or n_items == 0:
         return
-    found: CoreSong = None
+    found: Optional[CoreSong] = None
     for i in range(pos, n_items):
         current: CoreSong = songs.get_item(i)
         if fname == current.props.url:
@@ -110,9 +112,10 @@ def play_cb(fname: str, handler_id: Future, songs: Gtk.SortListModel,
     found._application.props.coremodel  \
         .props.songs.disconnect(handler_id.result())
 
+
 def open_files_cb(app: Adw.Application, files: List[Gio.File],
-        handler_id: Future, registry: Grl.Registry,
-        source: Grl.Source) -> None:
+                  handler_id: Future, registry: Grl.Registry,
+                  source: Grl.Source) -> None:
     """Callback to open files via command line
 
     Waits until the tracker3 source is initialized and uses it to
@@ -136,7 +139,7 @@ def open_files_cb(app: Adw.Application, files: List[Gio.File],
         # TODO: Print a notification that file can not be opened?
         registry.disconnect(handler_id.result())
         return
-    playhandler_id :Future = Future()
+    playhandler_id: Future = Future()
     playhandler_id.set_result(app.props.coremodel.props.songs.connect(
         "items-changed",
         partial(play_cb, file.get_uri(), playhandler_id)))
