@@ -38,7 +38,7 @@ from functools import partial
 from gi.repository import Adw, Gtk, Gio, GLib, Gdk, GObject
 
 from gnomemusic.about import show_about
-from gnomemusic.cmdline import cmd_opts
+from gnomemusic.cmdline import cmd_opts, open_files_cb
 from gnomemusic.coregrilo import CoreGrilo
 from gnomemusic.coremodel import CoreModel
 from gnomemusic.coreselection import CoreSelection
@@ -56,15 +56,14 @@ from gnomemusic.window import Window
 
 class Application(Adw.Application):
 
-    # FIXME: temporary solution, as the version argument is passed as None
-    # in __init__. A permanent solution could be found at
-    # https://gitlab.gnome.org/vcottineau/gnome-music/-/tree/fix_535
+    # FIXME: This is a temporary fallback because the version argument
+    # in __init__ is passed as None
     VERSION_FALLBACK = '42.1'
 
     def __init__(self, application_id, version):
         super().__init__(
             application_id=application_id,
-            flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE | Gio.ApplicationFlags.HANDLES_OPEN)
+            flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.props.resource_base_path = "/org/gnome/Music"
         GLib.set_application_name(_("Music"))
         GLib.set_prgname(application_id)
@@ -245,13 +244,39 @@ class Application(Adw.Application):
     def _quit(self, action=None, param=None):
         self._window.destroy()
 
+    def do_open(self, files: List[Gio.File], n: int, hint: str = "") -> None:
+        handler_id: Future = Future()
+        handler_id.set_result(self.coregrilo._registry.connect_after("source-added",
+                partial(open_files_cb, self, files, handler_id)))
+        self.do_activate()
+
     def do_command_line(self, command_line: Gio.ApplicationCommandLine) -> int:
+        """Handle command line arguments and options
+
+        :param commmand_line Gio.ApplicationCommandLine: container for cmd
+        """
         options: GLib.VariantDict  = command_line.get_options_dict()
         args: List[str] = command_line.get_arguments()
         if options.contains("version"):
             print(f"gnome-music {self._version}")
             return 0
-        self.do_activate()
+
+        # if no files given to open, or too many arguments
+        if len(args) < 2:
+            self.do_activate()
+            return 0
+
+        # File handling begins
+        fname = args[1]
+        # Gio does not seem to replace ~/ with /home/user, so we do it
+        home_dir: str = command_line.getenv("HOME")
+        if home_dir and fname.startswith("~/"):
+            fname = home_dir + fname[1:]
+
+        file: Gio.File = command_line.create_file_for_arg(fname)
+        self.do_open([file], 1)
+        return 0
+
 
     def do_activate(self):
         if not self._window:
