@@ -269,11 +269,6 @@ class Application(Adw.Application):
 
         # File handling begins
         fname = args[1]
-        # Gio does not seem to replace ~/ with /home/user, so we do it
-        home_dir: str = command_line.getenv("HOME")
-        if home_dir and fname.startswith("~/"):
-            fname = home_dir + fname[1:]
-
         file: Gio.File = command_line.create_file_for_arg(fname)
         self.do_open([file], 1)
         return 0
