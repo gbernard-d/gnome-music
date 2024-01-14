@@ -35,6 +35,7 @@ from gnomemusic.utils import View
 from gnomemusic.views.albumsview import AlbumsView
 from gnomemusic.views.artistsview import ArtistsView
 from gnomemusic.views.emptyview import EmptyView
+from gnomemusic.views.filesview import FilesView
 from gnomemusic.views.searchview import SearchView
 from gnomemusic.views.songsview import SongsView
 from gnomemusic.views.playlistsview import PlaylistsView
@@ -242,6 +243,7 @@ class Window(Adw.ApplicationWindow):
         self.views[View.SONG] = SongsView(self._app)
         self.views[View.PLAYLIST] = PlaylistsView(self._app)
         self.views[View.SEARCH] = SearchView(self._app)
+        self.views[View.FILES] = FilesView(self._app)
 
         # empty view has already been created in self._setup_view starting at
         # View.ALBUM
@@ -256,8 +258,16 @@ class Window(Adw.ApplicationWindow):
                 self._stack.add_named(i, i.props.name)
 
         # The "visible-child" notification ensures that the AlbumView
-        # appears as selected by the stack switcher on launch.
-        self._stack.props.visible_child = self.views[View.ALBUM]
+        # or the FilesView appears as selected by the stack switcher
+        # on launch.
+        # If the FilesView does not contain any song, it is removed
+        # from the stack to be hidden.
+        if self.views[View.FILES].props.visible:
+            self._stack.props.visible_child = self.views[View.FILES]
+        else:
+            self._stack.remove(self.views[View.FILES])
+            self._stack.props.visible_child = self.views[View.ALBUM]
+
         self._stack.notify("visible-child")
 
         self.views[View.SEARCH].bind_property(
