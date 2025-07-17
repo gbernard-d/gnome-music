@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later WITH GStreamer-exception-2008
 
 from __future__ import annotations
+from typing import Optional
 import typing
 
 from gi.repository import GObject, Gio, GLib, Gtk, Adw
@@ -11,6 +12,7 @@ if typing.TYPE_CHECKING:
     from gnomemusic.application import Application
 
 from gnomemusic.widgets.musicfolderrow import MusicFolderRow
+
 
 @Gtk.Template(resource_path='/org/gnome/Music/ui/PreferencesDialog.ui')
 class PreferencesDialog(Adw.PreferencesDialog):
@@ -64,11 +66,11 @@ class PreferencesDialog(Adw.PreferencesDialog):
 
     def _on_add_music_folder(
             self, action: Gio.SimpleAction,
-            param: Optional[GLib.Variant]) -> None:
+            param: Optional[GLib.Variant] = None) -> None:
         dialog = Gtk.FileDialog()
         dialog.set_title("Select Folder")
         dialog.set_accept_label("Add")
-        dialog.select_folder(callback = self._on_file_dialog_response)
+        dialog.select_folder(callback=self._on_file_dialog_response)
 
     def _on_file_dialog_response(
             self, dialog: Gtk.FileDialog, result: Gio.AsyncResult,
@@ -88,7 +90,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
     def _load_music_folders(self) -> None:
         # What if xdg-music is not set or set to Home? Design needed
         default_music_dir = GLib.get_user_special_dir(
-                GLib.UserDirectory.DIRECTORY_MUSIC)
+            GLib.UserDirectory.DIRECTORY_MUSIC)
         if default_music_dir:
             self._add_folder_row(default_music_dir, default=True)
 

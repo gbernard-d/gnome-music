@@ -1,8 +1,11 @@
-from gi.repository import Adw, Gtk, Gio, GObject, GLib
+from gi.repository import Adw, Gtk, Gio, GObject
 import os
+
 
 @Gtk.Template(resource_path='/org/gnome/Music/ui/MusicFolderRow.ui')
 class MusicFolderRow(Adw.ActionRow):
+    """Music folder entry row for Library Settings widget
+    """
     __gtype_name__ = "MusicFolderRow"
     __gsignals__ = {
         "remove-clicked": (GObject.SignalFlags.RUN_FIRST, None, ())
