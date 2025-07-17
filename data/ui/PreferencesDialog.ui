@@ -5,6 +5,11 @@
     <child>
       <object class="AdwPreferencesPage">
         <child>
+          <object class="AdwPreferencesGroup" id="_music_folders_list">
+            <property name="title" translatable="true">Library Settings</property>
+          </object>
+        </child>
+        <child>
           <object class="AdwPreferencesGroup">
             <property name="title" translatable="true">Player Settings</property>
             <child>
