@@ -19,5 +19,9 @@
       <attribute name="label" translatable="yes">_Remove from Playlist</attribute>
       <attribute name="action">songwidget.remove_playlist</attribute>
     </item>
+    <item>
+      <attribute name="label" translatable="yes">_Info</attribute>
+      <attribute name="action">songwidget.show_info</attribute>
+    </item>
   </menu>
 </interface>
