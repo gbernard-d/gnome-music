@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <template class="SongInfoDialog" parent="AdwDialog">
+    <property name="title" translatable="true">Song Info</property>
+    <property name="content-width">450</property>
+    <property name="child">
+      <object class="AdwToolbarView">
+        <child type="top">
+          <object class="AdwHeaderBar"></object>
+        </child>
+        <child>
+          <object class="AdwPreferencesPage">
+            <child>
+              <object class="AdwPreferencesGroup">
+                <child>
+                  <object class="AdwActionRow" id="_location">
+                    <property name="title" translatable="yes">Location On Disk</property>
+                    <property name="subtitle" translatable="yes">Unknown</property>
+                    <property name="subtitle-selectable">True</property>
+                    <style>
+                      <class name="property"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="_bitrate">
+                    <property name="title" translatable="yes">Bitrate</property>
+                    <property name="subtitle" translatable="yes">Unknown</property>
+                    <property name="subtitle-selectable">True</property>
+                    <style>
+                      <class name="property"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow"  id="_format">
+                    <property name="title" translatable="yes">Format</property>
+                    <property name="subtitle" translatable="yes">Unknown</property>
+                    <property name="subtitle-selectable">True</property>
+                    <style>
+                      <class name="property"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </property>
+  </template>
+</interface>

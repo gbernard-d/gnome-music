@@ -32,6 +32,7 @@ from gi.repository import Gio, GObject, Gtk
 from gnomemusic.grilowrappers.grltrackerplaylists import Playlist
 from gnomemusic.songtoast import SongToast
 from gnomemusic.widgets.playlistdialog import PlaylistDialog
+from gnomemusic.widgets.songinfodialog import SongInfoDialog
 from gnomemusic.widgets.songwidget import SongWidget
 if typing.TYPE_CHECKING:
     from gnomemusic.application import Application
@@ -76,7 +77,8 @@ class SongWidgetMenu(Gtk.PopoverMenu):
         action_entries = [
             ("play", self._play_song),
             ("add_playlist", self._add_to_playlist),
-            ("open_location", self._open_location)
+            ("open_location", self._open_location),
+            ("show_info", self._show_info)
         ]
         if (isinstance(self._coreobject, Playlist)
                 and not self._coreobject.props.is_smart):
@@ -123,6 +125,11 @@ class SongWidgetMenu(Gtk.PopoverMenu):
         SongToast(
             self._application, cast(Playlist, self._coreobject), position,
             self._coresong)
+
+    def _show_info(self, action: Gio.Simple, param: Any) -> None:
+        self.popdown()
+        dialog = SongInfoDialog(self._coresong)
+        dialog.present(self._window)
 
     @GObject.Property(type=GObject.GObject)
     def coreobject(self) -> CoreObject:
