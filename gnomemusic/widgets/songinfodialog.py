@@ -1,5 +1,4 @@
 from __future__ import annotations
-import typing
 
 from gettext import gettext as _
 from gi.repository import Gio, GLib, Gtk, Adw
