@@ -6,6 +6,7 @@ from __future__ import annotations
 from typing import Optional
 import typing
 
+from gettext import gettext as _
 from gi.repository import GObject, Gio, GLib, Gtk, Adw
 
 if typing.TYPE_CHECKING:
@@ -68,8 +69,8 @@ class PreferencesDialog(Adw.PreferencesDialog):
             self, action: Gio.SimpleAction,
             param: Optional[GLib.Variant] = None) -> None:
         dialog = Gtk.FileDialog()
-        dialog.set_title("Select Folder")
-        dialog.set_accept_label("Add")
+        dialog.set_title(_("Select Folder"))
+        dialog.set_accept_label(_("Add"))
         dialog.select_folder(callback=self._on_file_dialog_response)
 
     def _on_file_dialog_response(
@@ -124,7 +125,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
 
     def _add_add_music_folder_button(self) -> Adw.ButtonRow:
         button_row = Adw.ButtonRow.new()
-        button_row.set_title("Add Music Folder…")
+        button_row.set_title(_("Add Music Folder…"))
         button_row.set_start_icon_name("list-add-symbolic")
         button_row.set_action_name("app.add-music-folder")
 

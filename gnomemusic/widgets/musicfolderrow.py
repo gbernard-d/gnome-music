@@ -1,10 +1,10 @@
-from gi.repository import Adw, Gtk, Gio, GObject
+from gi.repository import Adw, Gtk, Gio, GLib, GObject
 import os
 
 
 @Gtk.Template(resource_path='/org/gnome/Music/ui/MusicFolderRow.ui')
 class MusicFolderRow(Adw.ActionRow):
-    """Music folder entry row for Library Settings widget
+    """Music folder action row for Library Settings widget
     """
     __gtype_name__ = "MusicFolderRow"
     __gsignals__ = {
@@ -18,7 +18,7 @@ class MusicFolderRow(Adw.ActionRow):
         super().__init__()
 
         self.folder_path = folder_path
-        self.set_title(os.path.basename(folder_path))
+        self.set_title(GLib.markup_escape_text(os.path.basename(folder_path)))
 
         self._open_music_folder.connect("clicked", self._on_open_clicked)
         self._remove_music_folder.connect("clicked", self._on_remove_clicked)
