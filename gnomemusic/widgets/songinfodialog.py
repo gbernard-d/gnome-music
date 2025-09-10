@@ -13,8 +13,8 @@ class SongInfoDialog(Adw.Dialog):
 
     __gtype_name__ = "SongInfoDialog"
 
-    _location = Gtk.Template.Child()
     _bitrate = Gtk.Template.Child()
+    _location = Gtk.Template.Child()
 
     def __init__(self, song: CoreSong) -> None:
         """Initialize the song info dialog.
@@ -29,7 +29,7 @@ class SongInfoDialog(Adw.Dialog):
         filepath = Gio.File.new_for_uri(self._song.props.url).get_path()
         self._location.props.subtitle = GLib.markup_escape_text(filepath)
 
-        bitrate = round(self._song.props.media.get_bitrate() / 1000)
+        bitrate = round(self._song.props.bitrate / 1000)
         if bitrate > 0:
             self._bitrate.props.subtitle = f"{bitrate} kbps"
         else:

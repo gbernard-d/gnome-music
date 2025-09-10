@@ -64,8 +64,8 @@ class GrlTrackerWrapper(GObject.GObject):
         Grl.METADATA_KEY_ALBUM,
         Grl.METADATA_KEY_ALBUM_DISC_NUMBER,
         Grl.METADATA_KEY_ARTIST,
-        Grl.METADATA_KEY_DURATION,
         Grl.METADATA_KEY_BITRATE,
+        Grl.METADATA_KEY_DURATION,
         Grl.METADATA_KEY_FAVOURITE,
         Grl.METADATA_KEY_ID,
         Grl.METADATA_KEY_PLAY_COUNT,
@@ -78,8 +78,8 @@ class GrlTrackerWrapper(GObject.GObject):
         Grl.METADATA_KEY_ALBUM,
         Grl.METADATA_KEY_ALBUM_DISC_NUMBER,
         Grl.METADATA_KEY_ARTIST,
-        Grl.METADATA_KEY_DURATION,
         Grl.METADATA_KEY_BITRATE,
+        Grl.METADATA_KEY_DURATION,
         Grl.METADATA_KEY_FAVOURITE,
         Grl.METADATA_KEY_ID,
         Grl.METADATA_KEY_PLAY_COUNT,
@@ -421,7 +421,7 @@ class GrlTrackerWrapper(GObject.GObject):
         SELECT
             ?type ?urn ?title ?id ?url
             ?artist ?album
-            ?duration ?bitrate
+            ?bitrate ?duration
             ?trackNumber
             ?albumDiscNumber
             nie:contentAccessed(?urn) AS ?lastPlayed
@@ -438,8 +438,8 @@ class GrlTrackerWrapper(GObject.GObject):
                         nie:isStoredAs(?song) AS ?url
                         nmm:artistName(nmm:artist(?song)) AS ?artist
                         nie:title(nmm:musicAlbum(?song)) AS ?album
-                        nfo:duration(?song) AS ?duration
                         nfo:averageBitrate(?song) AS ?bitrate
+                        nfo:duration(?song) AS ?duration
                         nmm:trackNumber(?song) AS ?trackNumber
                         nmm:setNumber(nmm:musicAlbumDisc(?song))
                             AS ?albumDiscNumber

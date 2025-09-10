@@ -25,6 +25,7 @@ class SmartPlaylist(Playlist):
         Grl.METADATA_KEY_ALBUM,
         Grl.METADATA_KEY_ALBUM_DISC_NUMBER,
         Grl.METADATA_KEY_ARTIST,
+        Grl.METADATA_KEY_BITRATE,
         Grl.METADATA_KEY_DURATION,
         Grl.METADATA_KEY_FAVOURITE,
         Grl.METADATA_KEY_ID,
@@ -133,6 +134,7 @@ class MostPlayed(SmartPlaylist):
             ?url
             ?artist
             ?album
+            ?bitrate
             ?duration
             ?trackNumber
             ?albumDiscNumber
@@ -147,6 +149,7 @@ class MostPlayed(SmartPlaylist):
                         nie:isStoredAs(?song) AS ?url
                         nmm:artistName(nmm:artist(?song)) AS ?artist
                         nie:title(nmm:musicAlbum(?song)) AS ?album
+                        nfo:averageBitrate(?song) AS ?bitrate
                         nfo:duration(?song) AS ?duration
                         nmm:trackNumber(?song) AS ?trackNumber
                         nmm:setNumber(nmm:musicAlbumDisc(?song))
@@ -187,6 +190,7 @@ class NeverPlayed(SmartPlaylist):
             ?url
             ?artist
             ?album
+            ?bitrate
             ?duration
             ?trackNumber
             ?albumDiscNumber
@@ -201,6 +205,7 @@ class NeverPlayed(SmartPlaylist):
                         nie:isStoredAs(?song) AS ?url
                         nmm:artistName(nmm:artist(?song)) AS ?artist
                         nie:title(nmm:musicAlbum(?song)) AS ?album
+                        nfo:averageBitrate(?song) AS ?bitrate
                         nfo:duration(?song) AS ?duration
                         nmm:trackNumber(?song) AS ?trackNumber
                         nmm:setNumber(nmm:musicAlbumDisc(?song))
@@ -247,6 +252,7 @@ class RecentlyPlayed(SmartPlaylist):
             ?url
             ?artist
             ?album
+            ?bitrate
             ?duration
             ?trackNumber
             ?albumDiscNumber
@@ -260,6 +266,7 @@ class RecentlyPlayed(SmartPlaylist):
                     ?url
                     ?artist
                     ?album
+                    ?bitrate
                     ?duration
                     ?trackNumber
                     ?albumDiscNumber
@@ -275,6 +282,7 @@ class RecentlyPlayed(SmartPlaylist):
                                 nie:isStoredAs(?song) AS ?url
                                 nmm:artistName(nmm:artist(?song)) AS ?artist
                                 nie:title(nmm:musicAlbum(?song)) AS ?album
+                                nfo:averageBitrate(?song) AS ?bitrate
                                 nfo:duration(?song) AS ?duration
                                 nmm:trackNumber(?song) AS ?trackNumber
                                 nmm:setNumber(nmm:musicAlbumDisc(?song))
@@ -326,6 +334,7 @@ class RecentlyAdded(SmartPlaylist):
             ?url
             ?artist
             ?album
+            ?bitrate
             ?duration
             ?trackNumber
             ?albumDiscNumber
@@ -340,6 +349,7 @@ class RecentlyAdded(SmartPlaylist):
                         nie:isStoredAs(?song) AS ?url
                         nmm:artistName(nmm:artist(?song)) AS ?artist
                         nie:title(nmm:musicAlbum(?song)) AS ?album
+                        nfo:averageBitrate(?song) AS ?bitrate
                         nfo:duration(?song) AS ?duration
                         nmm:trackNumber(?song) AS ?trackNumber
                         nmm:setNumber(nmm:musicAlbumDisc(?song))
@@ -382,6 +392,7 @@ class Favorites(SmartPlaylist):
                 ?url
                 ?artist
                 ?album
+                ?bitrate
                 ?duration
                 ?trackNumber
                 ?albumDiscNumber
@@ -396,6 +407,7 @@ class Favorites(SmartPlaylist):
                             nie:isStoredAs(?song) AS ?url
                             nmm:artistName(nmm:artist(?song)) AS ?artist
                             nie:title(nmm:musicAlbum(?song)) AS ?album
+                            nfo:averageBitrate(?song) AS ?bitrate
                             nfo:duration(?song) AS ?duration
                             nmm:trackNumber(?song) AS ?trackNumber
                             nmm:setNumber(nmm:musicAlbumDisc(?song))
@@ -436,6 +448,7 @@ class InsufficientTagged(SmartPlaylist):
             ?url
             ?artist
             ?album
+            ?bitrate
             ?duration
             ?trackNumber
             ?albumDiscNumber
@@ -450,6 +463,7 @@ class InsufficientTagged(SmartPlaylist):
                         nie:isStoredAs(?song) AS ?url
                         nmm:artistName(nmm:artist(?song)) AS ?artist
                         nie:title(nmm:musicAlbum(?song)) AS ?album
+                        nfo:averageBitrate(?song) AS ?bitrate
                         nfo:duration(?song) AS ?duration
                         nmm:trackNumber(?song) AS ?trackNumber
                         nmm:setNumber(nmm:musicAlbumDisc(?song))
@@ -500,6 +514,7 @@ class AllSongs(SmartPlaylist):
             ?url
             ?artist
             ?album
+            ?bitrate
             ?duration
             ?trackNumber
             ?albumDiscNumber
@@ -514,6 +529,7 @@ class AllSongs(SmartPlaylist):
                         nie:isStoredAs(?song) AS ?url
                         nmm:artistName(nmm:artist(?song)) AS ?artist
                         nie:title(nmm:musicAlbum(?song)) AS ?album
+                        nfo:averageBitrate(?song) AS ?bitrate
                         nfo:duration(?song) AS ?duration
                         nmm:trackNumber(?song) AS ?trackNumber
                         nmm:setNumber(nmm:musicAlbumDisc(?song))
