@@ -33,11 +33,10 @@ class SongInfoDialog(Adw.Dialog):
         bitrate = round(self._song.props.bitrate / 1000)
         if bitrate > 0:
             self._bitrate.props.subtitle = f"{bitrate} kbps"
-        else:
-            self._bitrate.props.subtitle = _("Unknown")
 
         audio_format = self._from_mime_to_format()
-        self._format.props.subtitle = audio_format
+        if audio_format:
+            self._format.props.subtitle = audio_format
 
     def _from_mime_to_format(self) -> str:
         mime_to_format = {
@@ -70,4 +69,4 @@ class SongInfoDialog(Adw.Dialog):
             "audio/L16": "PCM (WAV)"
         }
 
-        return mime_to_format.get(self._song.props.mime_type, "Unknown")
+        return mime_to_format.get(self._song.props.mime_type, None)

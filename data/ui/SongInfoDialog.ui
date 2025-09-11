@@ -15,6 +15,7 @@
                 <child>
                   <object class="AdwActionRow" id="_location">
                     <property name="title" translatable="yes">Location On Disk</property>
+                    <property name="subtitle" translatable="yes">Unknown</property>
                     <property name="subtitle-selectable">True</property>
                     <style>
                       <class name="property"/>
@@ -24,6 +25,7 @@
                 <child>
                   <object class="AdwActionRow" id="_bitrate">
                     <property name="title" translatable="yes">Bitrate</property>
+                    <property name="subtitle" translatable="yes">Unknown</property>
                     <property name="subtitle-selectable">True</property>
                     <style>
                       <class name="property"/>
@@ -33,6 +35,7 @@
                 <child>
                   <object class="AdwActionRow"  id="_format">
                     <property name="title" translatable="yes">Format</property>
+                    <property name="subtitle" translatable="yes">Unknown</property>
                     <property name="subtitle-selectable">True</property>
                     <style>
                       <class name="property"/>

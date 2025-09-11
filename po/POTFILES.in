@@ -16,6 +16,7 @@ data/ui/PreferencesDialog.ui
 data/ui/RepeatModeButton.ui
 data/ui/SearchHeaderBar.ui
 data/ui/SearchView.ui
+data/ui/SongInfoDialog.ui
 data/ui/SongWidgetMenu.ui
 data/ui/StatusNavigationPage.ui
 data/ui/VolumeButton.ui
