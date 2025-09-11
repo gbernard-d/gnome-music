@@ -2,7 +2,6 @@
 <interface>
   <template class="SongInfoDialog" parent="AdwDialog">
     <property name="title" translatable="true">Song Info</property>
-    <property name="content-height">450</property>
     <property name="content-width">450</property>
     <property name="child">
       <object class="AdwToolbarView">
@@ -32,9 +31,8 @@
                   </object>
                 </child>
                 <child>
-                  <object class="AdwActionRow">
-                    <property name="title" translatable="yes">Property Name</property>
-                    <property name="subtitle">Value</property>
+                  <object class="AdwActionRow"  id="_format">
+                    <property name="title" translatable="yes">Format</property>
                     <property name="subtitle-selectable">True</property>
                     <style>
                       <class name="property"/>

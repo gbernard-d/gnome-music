@@ -14,6 +14,7 @@ class SongInfoDialog(Adw.Dialog):
     __gtype_name__ = "SongInfoDialog"
 
     _bitrate = Gtk.Template.Child()
+    _format = Gtk.Template.Child()
     _location = Gtk.Template.Child()
 
     def __init__(self, song: CoreSong) -> None:
@@ -34,3 +35,39 @@ class SongInfoDialog(Adw.Dialog):
             self._bitrate.props.subtitle = f"{bitrate} kbps"
         else:
             self._bitrate.props.subtitle = _("Unknown")
+
+        audio_format = self._from_mime_to_format()
+        self._format.props.subtitle = audio_format
+
+    def _from_mime_to_format(self) -> str:
+        mime_to_format = {
+
+            #  AAC / M4A
+            "audio/aac": "AAC",
+            "audio/mp4": "M4A (AAC)",
+            "audio/x-m4a": "M4A (AAC)",
+
+            #  FLAC
+            "audio/flac": "FLAC",
+            "audio/x-flac": "FLAC",
+
+            #  MP3
+            "audio/mpeg": "MP3",
+            "audio/mp3": "MP3",
+
+            #  Ogg Vorbis
+            "audio/ogg": "Ogg Vorbis",
+            "audio/vorbis": "Ogg Vorbis",
+            "audio/x-vorbis+ogg": "Ogg Vorbis",
+
+            #  Opus
+            "audio/opus": "Opus",
+            "audio/x-opus+ogg": "Opus",
+
+            #  WAV / PCM
+            "audio/wav": "WAV",
+            "audio/x-wav": "WAV",
+            "audio/L16": "PCM (WAV)"
+        }
+
+        return mime_to_format.get(self._song.props.mime_type, "Unknown")

@@ -155,8 +155,8 @@ class Playlist(GObject.GObject):
         # validation is a short-lived playability check for local songs
         bidirectional_properties = [
             "album", "album_disc_number", "artist", "bitrate", "duration",
-            "media", "grlid", "play_count", "title", "track_number", "url",
-            "favorite"]
+            "media", "mime_type", "grlid", "play_count", "title",
+            "track_number", "url", "favorite"]
 
         for prop in bidirectional_properties:
             main_coresong.bind_property(
