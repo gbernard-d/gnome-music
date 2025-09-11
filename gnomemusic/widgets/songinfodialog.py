@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from gettext import gettext as _
 from gi.repository import Gio, GLib, Gtk, Adw
 
 from gnomemusic.coresong import CoreSong
@@ -38,7 +37,7 @@ class SongInfoDialog(Adw.Dialog):
         if audio_format:
             self._format.props.subtitle = audio_format
 
-    def _from_mime_to_format(self) -> str:
+    def _from_mime_to_format(self) -> str | None:
         mime_to_format = {
 
             #  AAC / M4A
