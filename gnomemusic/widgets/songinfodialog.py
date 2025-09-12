@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from gettext import gettext as _
+
 from gi.repository import Gio, GLib, Gtk, Adw
 
 from gnomemusic.coresong import CoreSong
@@ -35,7 +37,7 @@ class SongInfoDialog(Adw.Dialog):
 
         bitrate = round(self._song.props.bitrate / 1000)
         if bitrate > 0:
-            self._bitrate.props.subtitle = f"{bitrate} kbps"
+            self._bitrate.props.subtitle = _("{} kbps").format(bitrate)
 
         audio_format = self._from_mime_to_format()
         if audio_format:
