@@ -423,7 +423,9 @@ class GrlTrackerWrapper(GObject.GObject):
         SELECT
             ?type ?urn ?title ?id ?url
             ?artist ?album
-            ?bitrate ?duration ?mimeType
+            ?bitrate
+            ?duration
+            ?mimeType
             ?trackNumber
             ?albumDiscNumber
             nie:contentAccessed(?urn) AS ?lastPlayed

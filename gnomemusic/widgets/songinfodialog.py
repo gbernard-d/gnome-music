@@ -1,3 +1,7 @@
+# Copyright 2025 The GNOME Music developers
+#
+# SPDX-License-Identifier: GPL-2.0-or-later WITH GStreamer-exception-2008
+
 from __future__ import annotations
 
 from gi.repository import Gio, GLib, Gtk, Adw
@@ -7,7 +11,7 @@ from gnomemusic.coresong import CoreSong
 
 @Gtk.Template(resource_path='/org/gnome/Music/ui/SongInfoDialog.ui')
 class SongInfoDialog(Adw.Dialog):
-    """Song info dialog
+    """Dialog showing per song information
     """
 
     __gtype_name__ = "SongInfoDialog"
