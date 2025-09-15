@@ -37,8 +37,11 @@ class SongInfoDialog(Adw.Dialog):
 
         bitrate = round(self._song.props.bitrate / 1000)
         if bitrate > 0:
-            # TRANSLATORS: kbps stands for kilobits per second
-            self._bitrate.props.subtitle = _("{} kbps").format(bitrate)
+            # TRANSLATORS: kbps stands for kilobits per second.
+            # Do NOT translate the content between '{' and '}',
+            # this is a variable name.
+            self._bitrate.props.subtitle = _("{bitrate} kbps").format(
+                bitrate=bitrate)
 
         audio_format = self._from_mime_to_format()
         if audio_format:
