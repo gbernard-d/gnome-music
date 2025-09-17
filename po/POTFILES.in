@@ -16,6 +16,7 @@ data/ui/PreferencesDialog.ui
 data/ui/RepeatModeButton.ui
 data/ui/SearchHeaderBar.ui
 data/ui/SearchView.ui
+data/ui/SongInfoDialog.ui
 data/ui/SongWidgetMenu.ui
 data/ui/StatusNavigationPage.ui
 data/ui/VolumeButton.ui
@@ -39,6 +40,7 @@ gnomemusic/widgets/playertoolbar.py
 gnomemusic/widgets/playlistcontrols.py
 gnomemusic/widgets/playlistdialog.py
 gnomemusic/widgets/searchheaderbar.py
+gnomemusic/widgets/songinfodialog.py
 gnomemusic/widgets/songwidgetmenu.py
 gnomemusic/widgets/startoggle.py
 gnomemusic/widgets/statusnavigationpage.py
