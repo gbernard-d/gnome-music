@@ -23,6 +23,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
     __gtype_name__ = "PreferencesDialog"
 
     _music_folders_list = Gtk.Template.Child()
+    _add_music_folder_button = Gtk.Template.Child()
     _inhibit_suspend_row = Gtk.Template.Child()
     _repeatmode_row = Gtk.Template.Child()
     _replay_gain_row = Gtk.Template.Child()
@@ -41,7 +42,6 @@ class PreferencesDialog(Adw.PreferencesDialog):
         action.connect("activate", self._on_add_music_folder)
         application.add_action(action)
 
-        self._add_music_folder_button = self._add_add_music_folder_button()
         self._load_music_folders()
 
         self._repeatmode_row.props.selected = self._settings.get_enum("repeat")
@@ -105,10 +105,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
         else:
             row.connect("remove-clicked", self._on_remove_folder_clicked)
 
-        # A check if button is in list would be better
-        # Waiting for libadw v1.8 PreferencesGroup.get_row method
         self._music_folders_list.remove(self._add_music_folder_button)
-
         self._music_folders_list.add(row)
         self._music_folders_list.add(self._add_music_folder_button)
 
@@ -122,11 +119,3 @@ class PreferencesDialog(Adw.PreferencesDialog):
             self._coregrilo.reload_tracker_wrapper()
 
         self._music_folders_list.remove(row)
-
-    def _add_add_music_folder_button(self) -> Adw.ButtonRow:
-        button_row = Adw.ButtonRow.new()
-        button_row.set_title(_("Add Music Folder…"))
-        button_row.set_start_icon_name("list-add-symbolic")
-        button_row.set_action_name("app.add-music-folder")
-
-        return button_row
