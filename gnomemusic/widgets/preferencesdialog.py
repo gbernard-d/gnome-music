@@ -35,6 +35,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
         """
         super().__init__()
 
+        self._log = application.props.log
         self._settings = application.props.settings
         self._coregrilo = application.props.coregrilo
 
@@ -76,7 +77,15 @@ class PreferencesDialog(Adw.PreferencesDialog):
     def _on_file_dialog_response(
             self, dialog: Gtk.FileDialog, result: Gio.AsyncResult,
             user_data: Optional[object] = None) -> None:
-        file = dialog.select_folder_finish(result)
+        try:
+            file = dialog.select_folder_finish(result)
+        except GLib.Error as error:
+            if not error.matches(
+                    Gtk.DialogError.quark(), Gtk.DialogError.DISMISSED):
+                self._log.warning(
+                    f"Error selecting folder: {error.message}")
+            return
+
         new_folder_path = file.get_path()
 
         if (new_folder_path
