@@ -217,13 +217,17 @@ class TrackerWrapper(GObject.GObject):
             self._log.message("XDG Music dir is not set")
             return None
 
-        music_dir = Tracker.sparql_escape_string(
-            GLib.filename_to_uri(music_dir))
+        filters = []
+        settings = Gio.Settings.new("org.gnome.Music")
+        music_dirs = [music_dir]
+        music_dirs.extend(settings.get_strv("extra-music-folders"))
+        for directory in music_dirs:
+            uri = Tracker.sparql_escape_string(
+                GLib.filename_to_uri(directory))
+            filters.append(
+                "STRSTARTS(nie:isStoredAs(?song), '{}/')".format(uri))
 
-        query = "FILTER (STRSTARTS(nie:isStoredAs(?song), '{}/'))".format(
-            music_dir)
-
-        return query
+        return "FILTER (" + " || ".join(filters) + ")"
 
     async def _update_favorite(self, coresong: CoreSong) -> None:
         if coresong.props.favorite:

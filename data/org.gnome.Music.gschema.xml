@@ -22,6 +22,11 @@
             <summary>Window maximized</summary>
             <description>Window maximized state.</description>
         </key>
+        <key type="as" name="extra-music-folders">
+          <default>[]</default>
+          <summary>Extra Music Folders</summary>
+          <description>List of extra folders to include in the music library.</description>
+        </key>
         <key enum="org.gnome.Music.RepeatMode" name="repeat">
             <default>'none'</default>
             <summary>Playback repeat mode</summary>

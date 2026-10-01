@@ -326,3 +326,14 @@ class CoreGrilo(GObject.GObject):
         if "gnome-music" in self._wrappers:
             self._wrappers["gnome-music"].create_playlist(
                 playlist_title, callback)
+
+    def reload_tracker_wrapper(self) -> None:
+        """Reinitialize Tracker3 source to update music folder filters.
+        """
+        source = self._registry.lookup_source("grl-tracker3-source")
+        if source:
+            if "grl-tracker3-source" in self._wrappers:
+                self._wrappers["grl-tracker3-source"].reset_models()
+            self._on_source_added(self._registry, source)
+        else:
+            self._log.debug("Could not find grl-tracker3-source to reload.")

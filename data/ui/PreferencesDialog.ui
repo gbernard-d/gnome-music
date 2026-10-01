@@ -5,6 +5,18 @@
     <child>
       <object class="AdwPreferencesPage">
         <child>
+          <object class="AdwPreferencesGroup" id="_music_folders_list">
+            <property name="title" translatable="true">Library Settings</property>
+            <child>
+              <object class="AdwButtonRow" id="_add_music_folder_button">
+                <property name="title" translatable="true">Add Music Folder…</property>
+                <property name="start-icon-name">list-add-symbolic</property>
+                <property name="action-name">app.add-music-folder</property>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
           <object class="AdwPreferencesGroup">
             <property name="title" translatable="true">Player Settings</property>
             <child>
