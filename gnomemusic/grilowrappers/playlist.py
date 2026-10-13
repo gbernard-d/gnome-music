@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later WITH GStreamer-exception-2008
 
 from __future__ import annotations
-from typing import Any, Dict, List
+from typing import Any, Optional
 import asyncio
 import typing
 
@@ -30,13 +30,13 @@ class Playlist(GObject.GObject):
     tag_text = GObject.Property(type=str, default=None)
 
     def __init__(
-            self, cursor_dict: Dict[str, Any], query: str, tag_text: str,
+            self, cursor_dict: dict[str, Any], query: str, tag_text: str,
             application: Application, tsparql_wrapper: TrackerWrapper,
             songs_model: GLib.ListStore) -> None:
         super().__init__()
         """Initialize a playlist
 
-       :param Dict[str, Any] cursor_dict: Dict with Tsparql keys
+       :param dict[str, Any] cursor_dict: Dict with Tsparql keys
        :param string query: Tracker query that returns the playlist
        :param string tag_text: The non translatable unique identifier
             of the playlist
@@ -44,13 +44,12 @@ class Playlist(GObject.GObject):
        :param TrackerWrapper tsparql_wrapper: The TrackerWrapper instance
        :param GLib.ListStore songs_model: The songs model
         """
+        self._title: Optional[str] = None
         if cursor_dict:
             self.props.pl_id = cursor_dict.get("id")
             self._title = utils.get_title_from_cursor_dict(cursor_dict)
             self.props.count = cursor_dict.get("childCount")
             self.props.creation_date = cursor_dict.get("creationDate")
-        else:
-            self._title = None
 
         self.props.query = query
         self.props.tag_text = tag_text
@@ -77,7 +76,7 @@ class Playlist(GObject.GObject):
         self._reorder_stmt = self._tsparql.load_statement_from_gresource(
             "/org/gnome/Music/queries/playlist_reorder_songs.rq")
 
-        self._songs_todelete: List[CoreSong] = []
+        self._songs_todelete: list[CoreSong] = []
 
     def _prepare_statement(self, resource_path: str) -> str:
         """Helper to insert bus name and location filter in query"""
@@ -270,14 +269,14 @@ class Playlist(GObject.GObject):
             self._songs_todelete.remove(coresong)
             cursor.close()
 
-    def add_songs(self, coresongs: List[CoreSong]) -> None:
+    def add_songs(self, coresongs: list[CoreSong]) -> None:
         """Adds songs to the playlist
 
         :param list coresongs: list of Coresong
         """
         asyncio.create_task(self._add_songs(coresongs))
 
-    async def _add_songs(self, coresongs: List[CoreSong]) -> None:
+    async def _add_songs(self, coresongs: list[CoreSong]) -> None:
         self._add_song_stmt.bind_string("playlist", self.props.pl_id)
         for coresong in coresongs:
             self._add_song_stmt.bind_string("uri", coresong.props.url)
