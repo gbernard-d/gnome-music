@@ -1,5 +1,5 @@
 project('gnome-music',
-    version: '51.alpha',
+    version: '52.alpha',
     meson_version: '>= 0.59.0'
 )
 
@@ -22,8 +22,6 @@ if not py_installation.language_version().version_compare('>= 3.10')
 endif
 
 # Constants
-PACKAGE_URL = 'https://apps.gnome.org/Music/'
-PACKAGE_URL_BUG = 'https://gitlab.gnome.org/GNOME/gnome-music/issues'
 PROJECT_RDNN_NAME = 'org.gnome.Music'
 
 # NAME_SUFFIX is used in the about dialog

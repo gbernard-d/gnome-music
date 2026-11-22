@@ -34,8 +34,8 @@
     <color type="primary" scheme_preference="light">#f6d32d</color>
     <color type="primary" scheme_preference="dark">#e5870a</color>
   </branding>
-  <url type="homepage">@package_url@</url>
-  <url type="bugtracker">@package_url_bug@</url>
+  <url type="homepage">https://apps.gnome.org/Music/</url>
+  <url type="bugtracker">https://gitlab.gnome.org/GNOME/gnome-music/-/work_items</url>
   <url type="donation">https://www.gnome.org/donate</url>
   <url type="help">https://help.gnome.org/users/gnome-music/stable/</url>
   <url type="translate">https://l10n.gnome.org/module/gnome-music/</url>
@@ -58,9 +58,22 @@
   <project_group>GNOME</project_group>
   <launchable type="desktop-id">@appid@.desktop</launchable>
   <translation type="gettext">@appid@</translation>
-  <update_contact>mschraal@gnome.org</update_contact>
   <releases>
     @snapshot_release@
+    <release version="51.0" date="2026-11-22">
+      <description>
+        <p>
+          This release introduces links between artist and album views and
+          contains many smaller fixes and improvements:
+        </p>
+        <ul>
+          <li>Fixed an issue with the play/pause button breaking after pausing.</li>
+          <li>Fixed album durations being stuck at 1 minute.</li>
+          <li>Rewinding a track now properly updates the position bar.</li>
+          <li>Fixed duplicate entries appearing in smart playlists.</li>
+        </ul>
+      </description>
+    </release>
     <release version="50.0" date="2026-06-23">
       <description>
         <p>Add volume controls accelerators</p>
