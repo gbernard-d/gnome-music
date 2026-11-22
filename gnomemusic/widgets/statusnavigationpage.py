@@ -4,14 +4,9 @@
 
 from __future__ import annotations
 from enum import IntEnum
-import typing
 
 from gettext import gettext as _
 from gi.repository import Adw, GLib, GObject, Gtk, Tracker
-
-from gnomemusic.widgets.headerbar import HeaderBar
-if typing.TYPE_CHECKING:
-    from gnomemusic.application import Application
 
 
 @Gtk.Template(resource_path="/org/gnome/Music/ui/StatusNavigationPage.ui")
@@ -27,18 +22,21 @@ class StatusNavigationPage(Adw.NavigationPage):
     class State(IntEnum):
         """Enum for StatusNavigationPage state."""
         EMPTY = 0
-        SEARCH = 1
-        NO_TRACKER = 2
+        NO_TRACKER = 1
 
     __gtype_name__ = "StatusNavigationPage"
 
     _description_label = Gtk.Template.Child()
     _initial_state = Gtk.Template.Child()
+    _menu_button = Gtk.Template.Child()
     _status_page = Gtk.Template.Child()
-    _toolbar = Gtk.Template.Child()
 
-    def __init__(self, application: Application) -> None:
+    def __init__(self) -> None:
         super().__init__()
+
+        builder = Gtk.Builder.new_from_resource(
+            "/org/gnome/Music/ui/menu/PrimaryMenu.ui")
+        self._menu_button.props.menu_model = builder.get_object("primary_menu")
 
         # FIXME: This is now duplicated here and in TrackerWrapper.
         try:
@@ -58,10 +56,6 @@ class StatusNavigationPage(Adw.NavigationPage):
             folder_text = _("The contents of your {} will appear here.")
             self._content_text = folder_text.format(href_text)
 
-        self._headerbar = HeaderBar(application)
-        self._headerbar.props.state = HeaderBar.State.EMPTY
-        self._toolbar.add_top_bar(self._headerbar)
-
         # Hack to get to AdwClamp, so it can be hidden for the
         # initial state.
         child_of_child = self._status_page.get_first_child().get_first_child()
@@ -71,7 +65,7 @@ class StatusNavigationPage(Adw.NavigationPage):
 
         self.props.state = StatusNavigationPage.State.EMPTY
 
-    @GObject.Property(type=int, default=0, minimum=0, maximum=2)
+    @GObject.Property(type=int, default=0, minimum=0, maximum=1)
     def state(self) -> int:
         """Get the state of the empty view
 
@@ -93,22 +87,14 @@ class StatusNavigationPage(Adw.NavigationPage):
 
         if self._state == StatusNavigationPage.State.EMPTY:
             self._set_empty_state()
-        elif self._state == StatusNavigationPage.State.SEARCH:
-            self._set_search_state()
         elif self._state == StatusNavigationPage.State.NO_TRACKER:
             self._set_no_tracker_state()
-
-        self._headerbar.props.state = HeaderBar.State.EMPTY
 
     def _set_empty_state(self) -> None:
         self._adw_clamp.props.visible = False
         self._initial_state.props.visible = True
 
         self._description_label.props.label = self._content_text
-
-    def _set_search_state(self) -> None:
-        self._status_page.props.title = _("No Music Found")
-        self._status_page.props.description = _("Try a Different Search")
 
     def _set_no_tracker_state(self) -> None:
         self._status_page.props.title = _(
