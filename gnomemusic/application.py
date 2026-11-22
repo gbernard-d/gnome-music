@@ -49,6 +49,10 @@ class Application(Adw.Application):
         self._version = version
         self._window = None
 
+        self.add_main_option(
+            "version", ord("v"), GLib.OptionFlags.NONE,
+            GLib.OptionArg.NONE, _("Show release version"), None)
+
         self._log = MusicLogger()
         self._search = Search()
 
@@ -282,6 +286,12 @@ class Application(Adw.Application):
 
         if self._player.props.mute:
             self._player.props.mute = False
+
+    def do_handle_local_options(self, options):
+        if options.contains("version"):
+            print(self._version)
+            return 0
+        return -1
 
     def do_startup(self):
         Adw.Application.do_startup(self)
