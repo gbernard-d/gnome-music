@@ -19,7 +19,19 @@
 
 from gettext import gettext as _
 
-from gi.repository import Adw, Gtk
+import gi
+gi.require_version('Xdp', '1.0')
+from gi.repository import Adw, Gtk, Xdp, GLib, Gst, Gio, Tsparql, Gdk, Soup, Tracker
+
+def _get_indexed_folders() -> str:
+    tracker_settings = Gio.Settings(schema_id="org.freedesktop.Tracker3.Miner.Files")
+    directories = [
+        directory + " (recursive)"
+        for directory in tracker_settings.get_strv("index-recursive-directories")
+    ]
+    directories += tracker_settings.get_strv("index-single-directories")
+    directory_string = ", ".join(directories)
+    return directory_string
 
 
 def show_about(app_id, version, parent):
@@ -140,6 +152,25 @@ def show_about(app_id, version, parent):
         "William Jon McCann"
     ]
 
+    debug_info = (
+        f"* Flatpak: {'Yes' if Xdp.Portal.running_under_flatpak() else 'No'}\n"
+        "* GLib: "
+        f"{GLib.MAJOR_VERSION}.{GLib.MINOR_VERSION}.{GLib.MICRO_VERSION}\n"
+        "* GTK: "
+        f"{Gtk.MAJOR_VERSION}.{Gtk.MINOR_VERSION}.{Gtk.MICRO_VERSION}\n"
+        "* Libadwaita: "
+        f"{Adw.MAJOR_VERSION}.{Adw.MINOR_VERSION}.{Adw.MICRO_VERSION}\n"
+        "* GStreamer: "
+        f"{Gst.VERSION_MAJOR}.{Gst.VERSION_MINOR}.{Gst.VERSION_MICRO}\n"
+        "* Soup: "
+        f"{Soup.MAJOR_VERSION}.{Soup.MINOR_VERSION}.{Soup.MICRO_VERSION}\n"
+        "* SPARQL: "
+        f"{Tsparql.MAJOR_VERSION}.{Tsparql.MINOR_VERSION}.{Tsparql.MICRO_VERSION}\n"
+        f"* Display Server: {type(Gdk.Display.get_default()).__name__}\n"
+        f"* Music Directory: {GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_MUSIC)}\n"
+        f"* LocalSearch Indexed Folders: {_get_indexed_folders()}"
+    )
+
     about = Adw.AboutDialog.new_from_appdata(
         f'/org/gnome/Music/{app_id}.metainfo.xml', _metainfo_version(version))
     about.set_version(version)
@@ -151,6 +182,7 @@ def show_about(app_id, version, parent):
     about.set_translator_credits(_("translator-credits"))
     about.set_copyright(_("© The GNOME Music Developers"))
     about.set_license_type(Gtk.License.GPL_2_0)
+    about.set_debug_info(debug_info)
 
     about.present(parent)
 
