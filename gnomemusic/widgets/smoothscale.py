@@ -21,6 +21,7 @@ class SmoothScale(Gtk.Scale):
 
         self._player: Player | None = None
         self._old_smooth_scale_value = 0.0
+        self._seeking: bool = False
 
         self._seek_timeout = None
         self._timeout = None
@@ -77,7 +78,8 @@ class SmoothScale(Gtk.Scale):
 
         if (state == Playback.PLAYING
                 or state == Playback.PAUSED):
-            self._update_position_callback()
+            if not self._seeking:
+                self._update_position_callback()
         else:
             self._remove_timeout()
 
@@ -103,6 +105,9 @@ class SmoothScale(Gtk.Scale):
             self._on_smooth_scale_change_value()
             self._old_smooth_scale_value = round(value, round_digits)
 
+        self._seeking = False
+        self._update_position_callback()
+
         return False
 
     def _on_smooth_scale_seek(
@@ -115,6 +120,9 @@ class SmoothScale(Gtk.Scale):
         Called every time progress scale is moved. Only after a seek
         has been stable for 100ms, play the song from its location.
         """
+        self._remove_timeout()
+        self._seeking = True
+
         if self._seek_timeout:
             GLib.source_remove(self._seek_timeout)
 
@@ -125,7 +133,6 @@ class SmoothScale(Gtk.Scale):
         else:
             # Scroll with keys, hence no smoothing.
             self._on_smooth_scale_seek_finish(value)
-            self._update_position_callback()
 
         return True
 
@@ -139,8 +146,9 @@ class SmoothScale(Gtk.Scale):
             GLib.source_remove(self._seek_timeout)
             self._on_smooth_scale_seek_finish(
                 self.get_value())
-
-        self._update_position_callback()
+        else:
+            self._seeking = False
+            self._update_position_callback()
 
         return False
 
@@ -151,6 +159,7 @@ class SmoothScale(Gtk.Scale):
             x: float,
             y: float) -> bool:
         self._remove_timeout()
+        self._seeking = True
         self._old_smooth_scale_value = self.get_value()
 
         return False
@@ -192,7 +201,7 @@ class SmoothScale(Gtk.Scale):
         return True
 
     def _update_position_callback(self) -> bool:
-        if self._player is None:
+        if self._player is None or self._seeking:
             return False
         position = self._player.get_position()
         self.set_value(position * 60)
