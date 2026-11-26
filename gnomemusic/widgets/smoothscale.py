@@ -171,7 +171,7 @@ class SmoothScale(Gtk.Scale):
         padding = style_context.get_padding()
         width = max(width - (padding.left + padding.right), 1)
 
-        timeout_period = min(1000 * duration // width, 200)
+        timeout_period = int(max(min(1000 * duration // width, 200), 50))
 
         if self._timeout:
             GLib.source_remove(self._timeout)
