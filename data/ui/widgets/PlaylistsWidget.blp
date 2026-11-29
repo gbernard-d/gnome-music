@@ -12,19 +12,32 @@ template $PlaylistsWidget: Box {
 
   ScrolledWindow playlist-container {
     vexpand: true;
+    Box {
+      orientation: vertical;
+      /*Label _emptyHint{
+        margin-top:20;
+        margin-bottom:20 ;
+        visible: false;
+        label: _("No songs in this playlist yet.");
+        styles ["title-3","dimmed"]
+      }*/
+      Adw.StatusPage _emptyHint{
+            title: _("No songs in this playlist yet.");
+            icon-name: "music-playlist-symbolic";
+          }
+      Adw.Clamp {
+        maximum-size: 1000;
+        valign: start;
 
-    Adw.Clamp {
-      maximum-size: 1000;
-      valign: start;
+        ListBox _songs_list {
+          margin-bottom: 20;
+          margin-top: 20;
+          row-activated => $_on_song_activated();
 
-      ListBox _songs_list {
-        margin-bottom: 20;
-        margin-top: 20;
-        row-activated => $_on_song_activated();
-
-        styles [
-          "boxed-list",
-        ]
+          styles [
+            "boxed-list",
+          ]
+        }
       }
     }
   }

@@ -46,6 +46,7 @@ class PlaylistsWidget(Gtk.Box):
 
     _pl_ctrls = Gtk.Template.Child()
     _songs_list = Gtk.Template.Child()
+    _emptyHint = Gtk.Template.Child()
 
     def __init__(
             self, application: Application,
@@ -70,7 +71,6 @@ class PlaylistsWidget(Gtk.Box):
 
         playlist_play_action = self._window.lookup_action("playlist_play")
         playlist_play_action.connect("activate", self._on_play_playlist)
-
         self._coremodel.connect(
             "smart-playlist-change", self._on_smart_playlist_change)
 
@@ -82,8 +82,12 @@ class PlaylistsWidget(Gtk.Box):
             playlist.props.model, self._create_song_widget, playlist)
         if playlist.props.is_smart:
             playlist.update()
-
         self._pl_ctrls.props.playlist = playlist
+        #the if statement is to avoid hiding playlists when they were loaded already
+        if(playlist.props.count == 0):
+            self._songs_list.set_visible(False)
+            self._emptyHint.set_visible(True)
+
 
     def _create_song_widget(
             self, coresong: CoreSong, playlist: Playlist) -> Gtk.ListBoxRow:
@@ -95,7 +99,8 @@ class PlaylistsWidget(Gtk.Box):
 
         if can_dnd is True:
             song_widget.connect("widget_moved", self._on_song_widget_moved)
-
+        self._emptyHint.set_visible(False)
+        self._songs_list.set_visible(True)
         return song_widget
 
     @Gtk.Template.Callback()
