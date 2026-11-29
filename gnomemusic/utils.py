@@ -168,18 +168,26 @@ def get_title_from_cursor_dict(cursor_dict):
     return title
 
 
-def seconds_to_string(duration):
-    """Convert a time in seconds to a mm:ss string
+def seconds_to_string(duration: Union[int, float]) -> str:
+    """Convert a time in seconds to a string.
 
-    :param int duration: Time in seconds
-    :return: Time in mm:ss format
+    :param Union[int, float] duration: Time in seconds
+    :return: Time in mm:ss or hh:mm:ss format
     :rtype: str
     """
-    seconds = duration
+    if not duration or duration <= 0:
+        return "0:00"
+
+    seconds = int(duration)
     minutes = seconds // 60
     seconds %= 60
+    hours = minutes // 60
+    minutes %= 60
 
-    return '{:d}:{:02d}'.format(minutes, seconds)
+    if hours > 0:
+        return "{:d}:{:02d}:{:02d}".format(hours, minutes, seconds)
+
+    return "{:d}:{:02d}".format(minutes, seconds)
 
 
 @functools.cache
