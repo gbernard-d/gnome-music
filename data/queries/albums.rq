@@ -21,6 +21,7 @@ WHERE {
         nie:isStoredAs(?song) AS ?url
         YEAR(MAX(nie:contentCreated(?song))) AS ?publicationDate
       WHERE {
+        {album_bind}
         ?album a nmm:MusicAlbum .
         ?song a nmm:MusicPiece ;
                 nmm:musicAlbum ?album ;

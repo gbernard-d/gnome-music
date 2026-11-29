@@ -1,4 +1,4 @@
-# Copyright 2025 The GNOME Music developers
+# Copyright 2026 The GNOME Music developers
 #
 # SPDX-License-Identifier: GPL-2.0-or-later WITH GStreamer-exception-2008
 
@@ -77,11 +77,17 @@ class LocalSearchWrapper(GObject.Object):
 
         prep_stmt = self._prepare_statement(
             "/org/gnome/Music/queries/albums.rq")
-        self._albums_stmt = self._tsparql.query_statement(prep_stmt)
+        self._albums_stmt = self._tsparql.query_statement(
+            prep_stmt.replace("album_bind", ""))
+        self._album_stmt = self._tsparql.query_statement(
+            prep_stmt.replace("album_bind", "BIND(~album AS ?album)"))
 
         prep_stmt = self._prepare_statement(
             "/org/gnome/Music/queries/artists.rq")
-        self._artists_stmt = self._tsparql.query_statement(prep_stmt)
+        self._artists_stmt = self._tsparql.query_statement(
+            prep_stmt.replace("song_bind", ""))
+        self._artist_stmt = self._tsparql.query_statement(
+            prep_stmt.replace("song_bind", "BIND(~song AS ?song)"))
 
         prep_stmt = self._prepare_statement(
             "/org/gnome/Music/queries/songs.rq")
@@ -252,6 +258,8 @@ class LocalSearchWrapper(GObject.Object):
             if found:
                 coresong = self._songs_model.get_item(position)
                 await self._update_album(coresong)
+                await self._add_album(coresong.props.album_urn)
+                await self._add_artist(coresong)
         elif event_type == Tsparql.NotifierEventType.DELETE:
             found, position = self._songs_model.find_with_equal_func(
                 coresong_compare, self._find_equal_coreobject_urn)
@@ -306,6 +314,81 @@ class LocalSearchWrapper(GObject.Object):
                     self._songs_model.get_item(position).update(cursor_dict)
                 else:
                     self._songs_model.append(coresong)
+
+                try:
+                    has_next = await cursor.next_async()
+                except GLib.Error as error:
+                    self._log.warning(
+                        f"Error: {error.domain}, {error.message}")
+                    has_next = False
+
+            cursor.close()
+
+    async def _add_album(self, album_urn: str) -> None:
+        corealbum_compare = CoreAlbum(
+            self._application, {"id": album_urn})
+        found, _ = self._albums_model.find_with_equal_func(
+            corealbum_compare, self._find_equal_coreobject_urn)
+        if found:
+            return
+
+        self._album_stmt.bind_string("album", album_urn)
+        async with self._notificationmanager:
+            try:
+                cursor = await self._album_stmt.execute_async()
+            except GLib.Error as error:
+                self._log.warning(f"Error: {error.domain}, {error.message}")
+                return
+
+            try:
+                has_next = await cursor.next_async()
+            except GLib.Error as error:
+                self._log.warning(f"Error: {error.domain}, {error.message}")
+                has_next = False
+
+            while has_next:
+                cursor_dict = utils.dict_from_cursor(cursor)
+                found, _ = self._albums_model.find_with_equal_func(
+                    corealbum_compare, self._find_equal_coreobject_urn)
+                if not found:
+                    self._albums_model.append(
+                        CoreAlbum(self._application, cursor_dict))
+
+                try:
+                    has_next = await cursor.next_async()
+                except GLib.Error as error:
+                    self._log.warning(
+                        f"Error: {error.domain}, {error.message}")
+                    has_next = False
+
+            cursor.close()
+
+    async def _add_artist(self, coresong: CoreSong) -> None:
+        for coreartist in self._artists_model:
+            if coreartist.props.artist == coresong.props.artist:
+                return
+
+        self._artist_stmt.bind_string("song", coresong.props.id)
+        async with self._notificationmanager:
+            try:
+                cursor = await self._artist_stmt.execute_async()
+            except GLib.Error as error:
+                self._log.warning(f"Error: {error.domain}, {error.message}")
+                return
+
+            try:
+                has_next = await cursor.next_async()
+            except GLib.Error as error:
+                self._log.warning(f"Error: {error.domain}, {error.message}")
+                has_next = False
+
+            while has_next:
+                cursor_dict = utils.dict_from_cursor(cursor)
+                coreartist = CoreArtist(self._application, cursor_dict)
+                found, _ = self._artists_model.find_with_equal_func(
+                    coreartist, self._find_equal_coreobject_urn)
+                if not found:
+                    self._artists_model.append(coreartist)
 
                 try:
                     has_next = await cursor.next_async()

@@ -8,6 +8,7 @@ WHERE {
        (COALESCE(?album_artist, ?artist) AS ?id)
        ?artist_bind AS ?artist
       WHERE {
+        {song_bind}
         ?song a nmm:MusicPiece;
                 nmm:musicAlbum ?album;
                 nmm:artist ?artist .
