@@ -5,7 +5,7 @@
 from enum import IntEnum
 
 from gettext import gettext as _
-from gi.repository import Adw, GLib, GObject, Gtk, Tracker
+from gi.repository import Adw, GLib, GObject, Gtk
 
 
 @Gtk.Template(
@@ -46,10 +46,11 @@ class StatusNavigationPage(Adw.NavigationPage):
         except (TypeError, AssertionError):
             self._content_text = _("Your XDG Music directory is not set.")
         else:
-            music_folder = Tracker.sparql_escape_string(
+            music_folder = GLib.markup_escape_text(
                 GLib.filename_to_uri(music_folder))
+            link_text = GLib.markup_escape_text(_("Music Folder"))
             href_text = "<a href='{}'>{}</a>".format(
-                music_folder, _("Music Folder"))
+                music_folder, link_text)
             # TRANSLATORS: This is a label to display a link to open
             # a user's music folder. {} will be replaced with the
             # translated text 'Music folder'
